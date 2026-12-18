@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#3b6e5c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Калькулятор ЗП" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233b6e5c'/><text y='.9em' font-size='70' x='15'>🧮</text></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233b6e5c'/><text y='.9em' font-size='70' x='15'>🧮</text></svg>" />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"Калькулятор заробітної плати","short_name":"Калькулятор ЗП","start_url":".","display":"standalone","background_color":"#f3f5f4","theme_color":"#3b6e5c","icons":[{"src":"data:image/svg+xml,<svg xmlns=%27http://w3.org viewBox=%270 0 100 100%27><rect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%233b6e5c%27/><text y=%27.9em%27 font-size=%2770%27 x=%2715%27>🧮</text></svg>","sizes":"512x512","type":"image/svg+xml"}]}' />
+  <title>Калькулятор заробітної плати</title>
+  <style>
+    :root {
+      --bg: #f3f5f4;
+      --card: #ffffff;
+      --primary: #3b6e5c;
+      --primary-light: #e6efe9;
+      --accent: #6c63ff;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #d9e2ec;
+      --danger: #c62828;
+      --success: #2e7d32;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: all 0.2s ease;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: 0 auto;
+      transition: max-width 0.25s ease;
+    }
+
+    /* Примусовий мобільний режим */
+    body.mobile-mode {
+      padding: 10px;
+      background-color: #e4e9e6;
+    }
+
+    body.mobile-mode .container {
+      max-width: 440px;
+      background: var(--bg);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    body.mobile-mode .grid {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    body.mobile-mode .converter-grid {
+      grid-template-columns: 1fr;
+    }
+
+    body.mobile-mode header {
+      padding: 14px 16px;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    body.mobile-mode .header-actions {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    body.mobile-mode .card {
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    body.mobile-mode .param-table th,
+    body.mobile-mode .param-table td {
+      padding: 8px 4px;
+      font-size: 0.9rem;
+    }
+
+    body.mobile-mode input[type="number"],
+    body.mobile-mode select {
+      padding: 7px 8px;
+      font-size: 0.92rem;
+    }
+
+    body.mobile-mode #positionSelect {
+      font-size: 0.95rem;
+      padding: 8px 10px;
+    }
+
+    body.mobile-mode .toggle-group button {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 22px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .header-actions button {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: background 0.15s;
+    }
+
+    .header-actions button:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      padding: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .view-switcher button {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.8);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .view-switcher button.active {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    /* Вкладки навігації */
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(59, 110, 92, 0.25);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .converter-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid,
+      .converter-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.08rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .param-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .param-table th,
+    .param-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .param-table th {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .param-row.inactive td:first-child {
+      opacity: 0.55;
+    }
+
+    .extra-row {
+      display: none;
+    }
+
+    .extra-row.visible {
+      display: table-row;
+    }
+
+    .expand-row td {
+      padding: 10px 4px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .btn-expand {
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px dashed var(--primary);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-expand:hover {
+      background: #d8e7de;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="number"]::placeholder {
+      color: #9aa5b1;
+      font-size: 0.88rem;
+    }
+
+    input[type="number"]:disabled {
+      background: #f0f4f8;
+      color: #9aa5b1;
+      cursor: not-allowed;
+    }
+
+    .gross-hint {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.25;
+    }
+
+    .shift-sub {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .toggle-group button {
+      border: none;
+      padding: 6px 13px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #f8fafc;
+      color: var(--muted);
+    }
+
+    .toggle-group button.active-yes {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .toggle-group button.active-no {
+      background: #cbd2d9;
+      color: #1f2933;
+    }
+
+    /* Компактний блок Загального підсумку */
+    .summary-box {
+      background: #f8faf9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-row .label {
+      color: var(--text);
+    }
+
+    .summary-row .val {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .summary-row.deduct .val {
+      color: var(--danger);
+    }
+
+    .summary-row.advance .val {
+      color: #b45309;
+    }
+
+    .summary-row.highlight-rest {
+      background: #e8f5e9;
+      border-top: 2px solid #a5d6a7;
+      border-bottom: 1px solid #c8e6c9;
+      padding: 12px 14px;
+    }
+
+    .summary-row.highlight-rest .label {
+      font-weight: 700;
+      color: #1b5e20;
+      font-size: 1rem;
+    }
+
+    .summary-row.highlight-rest .val {
+      font-weight: 700;
+      color: var(--success);
+      font-size: 1.25rem;
+    }
+
+    .summary-row.highlight-total {
+      background: var(--primary-light);
+    }
+
+    .summary-row.highlight-total .label {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .summary-row.highlight-total .val {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.05rem;
+    }
+
+    .btn-apply {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-apply:hover {
+      background: #2f594a;
+    }
+
+    .apply-status {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--success);
+      font-weight: 600;
+      min-height: 18px;
+      text-align: center;
+    }
+
+    .calc-list {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .calc-list td {
+      padding: 7px 6px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .calc-list td.amount {
+      text-align: right;
+      font-weight: 600;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .calc-list tr.total-row td {
+      border-top: 2px solid var(--primary);
+      border-bottom: none;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding-top: 9px;
+    }
+
+    .settings-panel {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .settings-grid label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Розрахунок заробітної плати</h1>
+        <small style="opacity: 0.85;">Автономний калькулятор (офлайн)</small>
+      </div>
+      <div class="header-actions">
+        <div class="view-switcher" title="Перемкнути вигляд">
+          <button type="button" id="btnWebView" class="active">🖥 Веб</button>
+          <button type="button" id="btnMobileView">📱 Мобільна</button>
+        </div>
+        <button type="button" id="btnSettings">⚙️ Тарифи</button>
+        <button type="button" id="btnReset">↺ Очистити</button>
+      </div>
+    </header>
+
+    <div class="tabs-bar">
+      <button type="button" class="tab-btn active" data-tab="tabCalc">🧮 Калькулятор</button>
+      <button type="button" class="tab-btn" data-tab="tabConverter">🔄 Конвертер змін</button>
+    </div>
+
+    <div id="settingsPanel" class="settings-panel">
+      <h3 style="margin-top:0; font-size:1rem;">Базові ставки (аркуш «Показник»)</h3>
+      <div class="settings-grid">
+        <div>
+          <label>Годинна тарифна ставка (грн)</label>
+          <input type="number" id="rateHourly" value="110" step="0.01" class="calc-trigger" />
+        </div>
+        <div>
+          <label>Премія за присутність (грн/год)</label>
+          <input type="number" id="ratePresence" value="2" step="0.01" class="calc-trigger" />
+        </div>
+        <div>
+          <label>Вимушений простій (грн/год)</label>
+          <input type="number" id="rateDowntime" value="73.33" step="0.01" class="calc-trigger" />
+        </div>
+        <div>
+          <label>Компенсація / утримання обіду (грн)</label>
+          <input type="number" id="rateLunch" value="118" step="0.01" class="calc-trigger" />
+        </div>
+        <div>
+          <label>Оплата за відрядження (грн/год)</label>
+          <input type="number" id="rateTrip" value="177" step="0.01" class="calc-trigger" />
+        </div>
+        <div>
+          <label>Коефіцієнт посади (Інструктор / Оператор)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" id="rateProfInstr" value="11" step="0.1" class="calc-trigger" />
+            <input type="number" id="rateProfOper" value="6" step="0.1" class="calc-trigger" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 1: КАЛЬКУЛЯТОР -->
+    <div id="tabCalc" class="tab-content active">
+      <div class="grid">
+        <div class="card">
+          <h2>Обрати параметри</h2>
+          <table class="param-table">
+            <thead>
+              <tr>
+                <th style="width: 44%;">Вид оплати</th>
+                <th style="width: 24%;"></th>
+                <th style="width: 32%;">Ввід</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Відпрацьовані години</td>
+                <td></td>
+                <td><input type="number" id="hoursWorked" value="" placeholder="години" min="0" step="0.5" class="calc-trigger" /></td>
+              </tr>
+              <tr>
+                <td>Доплата за роботу в вечірній час</td>
+                <td></td>
+                <td><input type="number" id="hoursEvening" value="" placeholder="години" min="0" step="0.5" class="calc-trigger" /></td>
+              </tr>
+              <tr>
+                <td>Доплата за роботу в нічний час</td>
+                <td></td>
+                <td><input type="number" id="hoursNight" value="" placeholder="години" min="0" step="0.5" class="calc-trigger" /></td>
+              </tr>
+              <tr>
+                <td>Премія за якість та ефективність</td>
+                <td></td>
+                <td><select id="oeeSelect" class="calc-trigger"></select></td>
+              </tr>
+              <tr>
+                <td>Посада</td>
+                <td colspan="2">
+                  <select id="positionSelect" class="calc-trigger">
+                    <option value="Інструктор" selected>Інструктор</option>
+                    <option value="Оператор">Оператор</option>
+                  </select>
+                </td>
+              </tr>
+
+              <!-- Перші 4 перемикачі (завжди видимі) -->
+              <tr class="param-row" id="row_downtime">
+                <td>Вимушений простій</td>
+                <td><div class="toggle-group" id="tog_downtime"></div></td>
+                <td><input type="number" id="val_downtime" value="" placeholder="години" min="0" step="0.5" class="calc-trigger" /></td>
+              </tr>
+              <tr class="param-row" id="row_alarm">
+                <td>Повітряна тривога</td>
+                <td><div class="toggle-group" id="tog_alarm"></div></td>
+                <td><input type="number" id="val_alarm" value="" placeholder="години" min="0" step="0.5" class="calc-trigger" /></td>
+              </tr>
+              <tr class="param-row" id="row_food">
+                <td>Харчування</td>
+                <td><div class="toggle-group" id="tog_food"></div></td>
+                <td><input type="number" id="val_food" value="" placeholder="дні" min="0" step="1" class="calc-trigger" /></td>
+              </tr>
+              <tr class="param-row" id="row_weekend">
+                <td>Робота у вихідний час</td>
+                <td><div class="toggle-group" id="tog_weekend"></div></td>
+                <td><input type="number" id="val_weekend" value="" placeholder="години" min="0" step="0.5" class="calc-trigger" /></td>
+              </tr>
+
+              <!-- Кнопка розгортання решти параметрів -->
+              <tr class="expand-row">
+                <td colspan="3">
+                  <button type="button" id="btnToggleExtra" class="btn-expand">▼ Розгорнути інші параметри</button>
+                </td>
+              </tr>
+
+              <!-- Приховані за замовчуванням параметри -->
+              <tr class="param-row extra-row" id="row_trip">
+                <td>Відрядження</td>
+                <td><div class="toggle-group" id="tog_trip"></div></td>
+                <td><input type="number" id="val_trip" value="" placeholder="години" min="0" step="0.5" class="calc-trigger" /></td>
+              </tr>
+              <tr class="param-row extra-row" id="row_inventory">
+                <td>Інвентаризація</td>
+                <td><div class="toggle-group" id="tog_inventory"></div></td>
+                <td><input type="number" id="val_inventory" value="" placeholder="дні" min="0" step="0.5" class="calc-trigger" /></td>
+              </tr>
+              <tr class="param-row extra-row" id="row_union">
+                <td>Профспілка</td>
+                <td><div class="toggle-group" id="tog_union"></div></td>
+                <td></td>
+              </tr>
+              <tr class="param-row extra-row" id="row_vacation">
+                <td>Відпустка</td>
+                <td><div class="toggle-group" id="tog_vacation"></div></td>
+                <td>
+                  <input type="number" id="val_vacation" value="" placeholder="сума" min="0" step="0.01" class="calc-trigger" />
+                  <span class="gross-hint" id="hint_vacation"></span>
+                </td>
+              </tr>
+              <tr class="param-row extra-row" id="row_sick">
+                <td>Лікарняне</td>
+                <td><div class="toggle-group" id="tog_sick"></div></td>
+                <td>
+                  <input type="number" id="val_sick" value="" placeholder="сума" min="0" step="0.01" class="calc-trigger" />
+                  <span class="gross-hint" id="hint_sick"></span>
+                </td>
+              </tr>
+              <tr class="param-row extra-row" id="row_bonus">
+                <td>Премія</td>
+                <td><div class="toggle-group" id="tog_bonus"></div></td>
+                <td>
+                  <input type="number" id="val_bonus" value="" placeholder="сума" min="0" step="0.01" class="calc-trigger" />
+                  <span class="gross-hint" id="hint_bonus"></span>
+                </td>
+              </tr>
+
+              <tr>
+                <td>Виплачений аванс</td>
+                <td></td>
+                <td><input type="number" id="advancePaid" value="" placeholder="сума" min="0" step="100" class="calc-trigger" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>Загальний підсумок</h2>
+            <div class="summary-box">
+              <div class="summary-row">
+                <span class="label">Нараховано всього</span>
+                <span class="val" id="totalAccrued">0,00 грн</span>
+              </div>
+              <div class="summary-row deduct">
+                <span class="label">Утримано всього</span>
+                <span class="val" id="totalDeducted">− 0,00 грн</span>
+              </div>
+              <div class="summary-row advance">
+                <span class="label">Виплачений аванс</span>
+                <span class="val" id="advanceSummary">− 0,00 грн</span>
+              </div>
+              <div class="summary-row highlight-rest">
+                <span class="label">Решта до виплати</span>
+                <span class="val" id="restToPay">0,00 грн</span>
+              </div>
+              <div class="summary-row highlight-total">
+                <span class="label">Отримано на руки (за місяць)</span>
+                <span class="val" id="netTotal">0,00 грн</span>
+              </div>
+            </div>
+
+            <h2>Нарахування</h2>
+            <table class="calc-list" id="accrualsTable"></table>
+
+            <h2 style="margin-top: 20px;">Утримання</h2>
+            <table class="calc-list" id="deductionsTable"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 2: КОНВЕРТЕР ЗМІН -->
+    <div id="tabConverter" class="tab-content">
+      <div class="converter-grid">
+        <div class="card">
+          <h2>Кількість змін (дні)</h2>
+          <table class="param-table">
+            <thead>
+              <tr>
+                <th style="width: 60%;">Зміна / Інтервал</th>
+                <th style="width: 40%;">Кількість</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>Зміна 1</strong> (07:00–15:30)
+                  <span class="shift-sub">8 год: Денні 8 · Вечірні 0 · Нічні 0</span>
+                </td>
+                <td><input type="number" id="shift1Days" value="" placeholder="дні" min="0" step="0.5" class="conv-trigger" /></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Зміна 2</strong> (15:30–00:00)
+                  <span class="shift-sub">8 год: Денні 2,5 · Вечірні 3,5 · Нічні 2</span>
+                </td>
+                <td><input type="number" id="shift2Days" value="" placeholder="дні" min="0" step="0.5" class="conv-trigger" /></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Зміна 3</strong> (00:00–07:00)
+                  <span class="shift-sub">6,5 год: Денні 1 · Вечірні 0 · Нічні 5,5</span>
+                </td>
+                <td><input type="number" id="shift3Days" value="" placeholder="дні" min="0" step="0.5" class="conv-trigger" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Результат у годинах</h2>
+          <div class="summary-box">
+            <div class="summary-row highlight-rest">
+              <span class="label">Відпрацьовані години (всього)</span>
+              <span class="val" id="convTotalHours">0,0 год</span>
+            </div>
+            <div class="summary-row">
+              <span class="label">Денні (06:00–18:00)</span>
+              <span class="val" id="convDayHours">0,0 год</span>
+            </div>
+            <div class="summary-row">
+              <span class="label">Вечірні (18:00–22:00)</span>
+              <span class="val" id="convEveningHours">0,0 год</span>
+            </div>
+            <div class="summary-row">
+              <span class="label">Нічні (22:00–06:00)</span>
+              <span class="val" id="convNightHours">0,0 год</span>
+            </div>
+          </div>
+
+          <button type="button" id="btnApplyConverter" class="btn-apply">
+            ↳ Підставити години в калькулятор
+          </button>
+          <div class="apply-status" id="applyStatus"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const OEE_TABLE = [
+        { oee: 0,    qual: 0,    eff: 0 },
+        { oee: 33.5, qual: 21.1, eff: 14.2 },
+        { oee: 34.0, qual: 21.5, eff: 14.4 },
+        { oee: 34.5, qual: 22.1, eff: 14.6 },
+        { oee: 35.0, qual: 22.7, eff: 14.8 },
+        { oee: 35.5, qual: 23.2, eff: 15.1 },
+        { oee: 36.0, qual: 23.7, eff: 15.4 },
+        { oee: 36.5, qual: 24.2, eff: 15.8 },
+        { oee: 37.0, qual: 24.7, eff: 16.2 },
+        { oee: 37.5, qual: 25.1, eff: 16.5 },
+        { oee: 38.0, qual: 25.5, eff: 16.8 },
+        { oee: 38.5, qual: 25.8, eff: 17.0 },
+        { oee: 39.0, qual: 26.1, eff: 17.2 },
+        { oee: 39.5, qual: 26.4, eff: 17.4 },
+        { oee: 40.0, qual: 26.7, eff: 17.6 },
+        { oee: 40.5, qual: 26.8, eff: 17.7 },
+        { oee: 41.0, qual: 26.9, eff: 17.8 },
+        { oee: 41.5, qual: 27.0, eff: 17.9 },
+        { oee: 42.0, qual: 27.1, eff: 18.0 },
+        { oee: 42.5, qual: 27.2, eff: 18.1 },
+        { oee: 43.0, qual: 27.3, eff: 18.2 },
+        { oee: 43.5, qual: 27.4, eff: 18.3 },
+        { oee: 44.0, qual: 27.5, eff: 18.4 },
+        { oee: 44.5, qual: 27.6, eff: 18.5 },
+        { oee: 45.0, qual: 27.7, eff: 18.6 },
+        { oee: 45.5, qual: 27.8, eff: 18.7 },
+        { oee: 46.0, qual: 27.9, eff: 18.8 },
+        { oee: 46.5, qual: 28.0, eff: 18.9 },
+        { oee: 47.0, qual: 28.1, eff: 19.0 },
+        { oee: 47.5, qual: 28.2, eff: 19.1 },
+        { oee: 48.0, qual: 28.3, eff: 19.2 },
+        { oee: 48.5, qual: 28.4, eff: 19.3 }
+      ];
+
+      const toggleStates = {
+        downtime: false,
+        alarm: false,
+        food: false,
+        weekend: false,
+        trip: false,
+        inventory: false,
+        union: false,
+        vacation: false,
+        sick: false,
+        bonus: false
+      };
+
+      // Перемикання вкладок
+      function switchTab(tabId) {
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tab === tabId);
+        });
+        document.querySelectorAll(".tab-content").forEach(sec => {
+          sec.classList.toggle("active", sec.id === tabId);
+        });
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Перемикач Веб / Мобільна версія
+      const btnWebView = document.getElementById("btnWebView");
+      const btnMobileView = document.getElementById("btnMobileView");
+
+      function setViewMode(mode) {
+        if (mode === "mobile") {
+          document.body.classList.add("mobile-mode");
+          btnMobileView.classList.add("active");
+          btnWebView.classList.remove("active");
+        } else {
+          document.body.classList.remove("mobile-mode");
+          btnWebView.classList.add("active");
+          btnMobileView.classList.remove("active");
+        }
+      }
+
+      btnWebView.addEventListener("click", () => setViewMode("web"));
+      btnMobileView.addEventListener("click", () => setViewMode("mobile"));
+
+      // Розгортання додаткових параметрів
+      let isExtraExpanded = false;
+      const btnToggleExtra = document.getElementById("btnToggleExtra");
+      btnToggleExtra.addEventListener("click", () => {
+        isExtraExpanded = !isExtraExpanded;
+        document.querySelectorAll(".extra-row").forEach(row => {
+          row.classList.toggle("visible", isExtraExpanded);
+        });
+        btnToggleExtra.textContent = isExtraExpanded
+          ? "▲ Згорнути інші параметри"
+          : "▼ Розгорнути інші параметри";
+      });
+
+      function initOeeSelect() {
+        const sel = document.getElementById("oeeSelect");
+        sel.innerHTML = "";
+        OEE_TABLE.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = String(item.oee);
+          opt.textContent = item.oee === 0 ? "0" : String(item.oee);
+          sel.appendChild(opt);
+        });
+        sel.value = "0";
+      }
+
+      function renderToggles() {
+        Object.keys(toggleStates).forEach(key => {
+          const container = document.getElementById("tog_" + key);
+          const row = document.getElementById("row_" + key);
+          const input = document.getElementById("val_" + key);
+          const isYes = toggleStates[key];
+
+          container.innerHTML = "";
+
+          const btnYes = document.createElement("button");
+          btnYes.type = "button";
+          btnYes.textContent = "Так";
+          if (isYes) btnYes.classList.add("active-yes");
+          btnYes.addEventListener("click", () => {
+            toggleStates[key] = true;
+            renderToggles();
+            if (input) input.focus();
+            calculate();
+          });
+
+          const btnNo = document.createElement("button");
+          btnNo.type = "button";
+          btnNo.textContent = "Ні";
+          if (!isYes) btnNo.classList.add("active-no");
+          btnNo.addEventListener("click", () => {
+            toggleStates[key] = false;
+            renderToggles();
+            calculate();
+          });
+
+          container.appendChild(btnYes);
+          container.appendChild(btnNo);
+
+          if (row) row.classList.toggle("inactive", !isYes);
+          if (input) input.disabled = !isYes;
+        });
+      }
+
+      function getNum(id) {
+        const el = document.getElementById(id);
+        if (!el || el.value === "") return 0;
+        const val = parseFloat(String(el.value).replace(",", "."));
+        return Number.isFinite(val) ? val : 0;
+      }
+
+      function fmt(num) {
+        const safe = Number.isFinite(num) ? num : 0;
+        return safe.toLocaleString("uk-UA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " грн";
+      }
+
+      function fmtHours(num) {
+        const safe = Number.isFinite(num) ? num : 0;
+        return safe.toLocaleString("uk-UA", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + " год";
+      }
+
+      function netToGross(netVal) {
+        if (!netVal || netVal <= 0) return 0;
+        return netVal / (1 - 0.18 - 0.05);
+      }
+
+      function updateGrossHint(hintId, isActive, netVal, grossVal) {
+        const el = document.getElementById(hintId);
+        if (!el) return;
+        if (isActive && netVal > 0) {
+          el.textContent = "Нараховано: " + fmt(grossVal);
+        } else {
+          el.textContent = "";
+        }
+      }
+
+      // Конвертер змін у години
+      function calculateConverter() {
+        const s1 = getNum("shift1Days");
+        const s2 = getNum("shift2Days");
+        const s3 = getNum("shift3Days");
+
+        const totalHours = s1 * 8 + s2 * 8 + s3 * 6.5;
+        const dayHours = s1 * 8 + s2 * 2.5 + s3 * 1;
+        const eveningHours = s2 * 3.5;
+        const nightHours = s2 * 2 + s3 * 5.5;
+
+        document.getElementById("convTotalHours").textContent = fmtHours(totalHours);
+        document.getElementById("convDayHours").textContent = fmtHours(dayHours);
+        document.getElementById("convEveningHours").textContent = fmtHours(eveningHours);
+        document.getElementById("convNightHours").textContent = fmtHours(nightHours);
+
+        return { totalHours, dayHours, eveningHours, nightHours };
+      }
+
+      document.getElementById("btnApplyConverter").addEventListener("click", () => {
+        const res = calculateConverter();
+        document.getElementById("hoursWorked").value = res.totalHours > 0 ? res.totalHours : "";
+        document.getElementById("hoursEvening").value = res.eveningHours > 0 ? res.eveningHours : "";
+        document.getElementById("hoursNight").value = res.nightHours > 0 ? res.nightHours : "";
+        calculate();
+
+        const statusEl = document.getElementById("applyStatus");
+        statusEl.textContent = "Години перенесено в калькулятор";
+        setTimeout(() => {
+          statusEl.textContent = "";
+          switchTab("tabCalc");
+        }, 500);
+      });
+
+      function calculate() {
+        const rateHourly = getNum("rateHourly");
+        const ratePresence = getNum("ratePresence");
+        const rateDowntime = getNum("rateDowntime");
+        const rateLunch = getNum("rateLunch");
+        const rateTrip = getNum("rateTrip");
+        const rateProfInstr = getNum("rateProfInstr");
+        const rateProfOper = getNum("rateProfOper");
+
+        const hoursWorked = getNum("hoursWorked");
+        const hoursEvening = getNum("hoursEvening");
+        const hoursNight = getNum("hoursNight");
+        const oeeVal = parseFloat(document.getElementById("oeeSelect").value) || 0;
+        const position = document.getElementById("positionSelect").value;
+        const advancePaid = getNum("advancePaid");
+
+        const profRate = position === "Інструктор" ? rateProfInstr : rateProfOper;
+
+        const hoursDowntime = toggleStates.downtime ? getNum("val_downtime") : 0;
+        const hoursAlarm = toggleStates.alarm ? getNum("val_alarm") : 0;
+        const daysFood = toggleStates.food ? getNum("val_food") : 0;
+        const hoursWeekend = toggleStates.weekend ? getNum("val_weekend") : 0;
+        const hoursTrip = toggleStates.trip ? getNum("val_trip") : 0;
+        const daysInventory = toggleStates.inventory ? getNum("val_inventory") : 0;
+
+        const netVacation = toggleStates.vacation ? getNum("val_vacation") : 0;
+        const netSick = toggleStates.sick ? getNum("val_sick") : 0;
+        const netBonus = toggleStates.bonus ? getNum("val_bonus") : 0;
+
+        const grossVacation = netToGross(netVacation);
+        const grossSick = netToGross(netSick);
+        const grossBonus = netToGross(netBonus);
+
+        updateGrossHint("hint_vacation", toggleStates.vacation, netVacation, grossVacation);
+        updateGrossHint("hint_sick", toggleStates.sick, netSick, grossSick);
+        updateGrossHint("hint_bonus", toggleStates.bonus, netBonus, grossBonus);
+
+        const oeeRow = OEE_TABLE.find(r => r.oee === oeeVal) || { qual: 0, eff: 0 };
+        const bonusHours = Math.max(0, hoursWorked - hoursAlarm);
+
+        const accruals = [
+          { name: "Нараховано по тарифних ставках", val: hoursWorked * rateHourly },
+          { name: "Доплата за роботу в вечірній час", val: hoursEvening * (rateHourly * 0.20) },
+          { name: "Доплата за роботу в нічний час", val: hoursNight * (rateHourly * 0.35) },
+          { name: 'Доплата "професійний коефіцієнт"', val: profRate * hoursWorked },
+          { name: "Премія за присутність", val: hoursWorked * ratePresence },
+          { name: "Доплата за роботу у вихідний час (день)", val: hoursWeekend * rateHourly },
+          { name: "Доплата за роботу у вихідний час (коеф.)", val: hoursWeekend * profRate },
+          { name: "Премія за якість", val: oeeRow.qual * bonusHours },
+          { name: "Премія OEE", val: oeeRow.eff * bonusHours },
+          { name: "Вимушений простій за рахунок підприємства", val: hoursDowntime * rateDowntime },
+          { name: "Премія за коди", val: hoursAlarm * 40 },
+          { name: "Компенсація вартості обіду", val: daysFood * rateLunch },
+          { name: "Відпускні", val: grossVacation },
+          { name: "Лікарняні", val: grossSick },
+          { name: "Премія", val: grossBonus },
+          { name: "Оплата за відрядження", val: hoursTrip * rateTrip },
+          { name: "Інвентаризація", val: daysInventory * (rateHourly * 8) }
+        ];
+
+        const totalAccrued = accruals.reduce((acc, item) => acc + item.val, 0);
+
+        const deductions = [
+          { name: "Послуги по харчуванню", val: daysFood * 0.05 },
+          { name: "Утримання за харчування", val: daysFood * rateLunch },
+          { name: "Прибутковий податок", val: totalAccrued * 0.18 },
+          { name: "Військовий збір", val: totalAccrued * 0.05 },
+          { name: "Профспілкові внески", val: toggleStates.union ? totalAccrued * 0.01 : 0 }
+        ];
+
+        const totalDeducted = deductions.reduce((acc, item) => acc + item.val, 0);
+        const restToPay = totalAccrued - totalDeducted - advancePaid;
+        const netTotal = restToPay + advancePaid;
+
+        document.getElementById("totalAccrued").textContent = fmt(totalAccrued);
+        document.getElementById("totalDeducted").textContent = "− " + fmt(totalDeducted);
+        document.getElementById("advanceSummary").textContent = "− " + fmt(advancePaid);
+        document.getElementById("restToPay").textContent = fmt(restToPay);
+        document.getElementById("netTotal").textContent = fmt(netTotal);
+
+        const nonZeroAccruals = accruals.filter(i => Math.abs(i.val) > 0.0001);
+        document.getElementById("accrualsTable").innerHTML =
+          nonZeroAccruals.map(i => `<tr><td>${i.name}</td><td class="amount">${fmt(i.val)}</td></tr>`).join("") +
+          `<tr class="total-row"><td>Нараховано всього</td><td class="amount">${fmt(totalAccrued)}</td></tr>`;
+
+        const nonZeroDeductions = deductions.filter(d => Math.abs(d.val) > 0.0001);
+        document.getElementById("deductionsTable").innerHTML =
+          nonZeroDeductions.map(d => `<tr><td>${d.name}</td><td class="amount">${fmt(d.val)}</td></tr>`).join("") +
+          `<tr class="total-row"><td>Утримано всього</td><td class="amount">${fmt(totalDeducted)}</td></tr>`;
+      }
+
+      document.getElementById("btnSettings").addEventListener("click", () => {
+        const panel = document.getElementById("settingsPanel");
+        panel.style.display = panel.style.display === "block" ? "none" : "block";
+      });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        document.getElementById("hoursWorked").value = "";
+        document.getElementById("hoursEvening").value = "";
+        document.getElementById("hoursNight").value = "";
+        document.getElementById("oeeSelect").value = "0";
+        document.getElementById("positionSelect").value = "Інструктор";
+        document.getElementById("advancePaid").value = "";
+
+        document.getElementById("shift1Days").value = "";
+        document.getElementById("shift2Days").value = "";
+        document.getElementById("shift3Days").value = "";
+
+        Object.keys(toggleStates).forEach(k => {
+          toggleStates[k] = false;
+          const inp = document.getElementById("val_" + k);
+          if (inp) inp.value = "";
+        });
+
+        renderToggles();
+        calculate();
+        calculateConverter();
+      });
+
+      document.querySelectorAll(".calc-trigger").forEach(el => {
+        el.addEventListener("input", calculate);
+        el.addEventListener("change", calculate);
+      });
+
+      document.querySelectorAll(".conv-trigger").forEach(el => {
+        el.addEventListener("input", calculateConverter);
+        el.addEventListener("change", calculateConverter);
+      });
+
+      initOeeSelect();
+      renderToggles();
+      calculate();
+      calculateConverter();
+    })();
+  </script>
+</body>
+</html>
